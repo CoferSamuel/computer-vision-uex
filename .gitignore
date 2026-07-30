@@ -35,6 +35,7 @@ env/
 .DS_Store
 
 # Course Datasets & Heavy Assets
+*.pdf
 *.zip
 *.mp4
 *.wm
