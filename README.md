@@ -1,11 +1,11 @@
 # Computer Vision — Practical Coursework (Visión Artificial)
 
-[![University](https://img.shields.io/badge/University-Universidad%20de%20Extremadura-blue.svg)](https://www.unex.es/)
-[![Course](https://img.shields.io/badge/Course-Vis%C3%B3n%20Artificial-green.svg)](# academic-context)
-[![Language](https://img.shields.io/badge/Language-Python%203-yellow.svg)](https://www.python.org/)
-[![Library](https://img.shields.io/badge/OpenCV-4.x-red.svg)](https://opencv.org/)
-[![GUI](https://img.shields.io/badge/GUI-PyQt5-brightgreen.svg)](https://riverbankcomputing.com/software/pyqt/)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+![University](https://img.shields.io/badge/University-Universidad_de_Extremadura-blue)
+![Subject](https://img.shields.io/badge/Subject-Visión_Artificial-green)
+![Python](https://img.shields.io/badge/Python-3.8+-yellow)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-red)
+![GUI](https://img.shields.io/badge/GUI-PyQt5-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-purple)
 
 ---
 
@@ -28,7 +28,7 @@ All applications feature interactive Graphical User Interfaces (GUIs) engineered
 
 ## 📁 Repository Structure
 
-```
+```text
 .
 ├── prac0/             # Practice 0: Introduction to OpenCV & PyQt5 Integration
 ├── prac1/             # Practice 1: Image Processing & BGR Color/Histogram Adjustments
@@ -69,9 +69,13 @@ All applications feature interactive Graphical User Interfaces (GUIs) engineered
   1. **Joint Window Descriptors:** For each person detected (provided via JSON body joint annotations), square image windows ($31 \times 31$ to $41 \times 41$ pixels) are extracted around key skeletal joints (neck, shoulders, elbows, knees, eyes, etc.).
   2. **HSV Histogram Similarity:** Color histograms over the **Hue (H)** and **Saturation (S)** planes are calculated to maintain illumination invariance.
   3. **Pairwise Person Similarity:**
-     $$\text{similitudP}(p_1, p_2) = \frac{\sum_{j \in \text{common}} \text{similitudH}(H_{p_1}[j], H_{p_2}[j])}{n_{\text{common}}}$$
+
+$$\text{similitudP}(p_1, p_2) = \frac{\sum_{j \in \text{common}} \text{similitudH}(H_{p_1}[j], H_{p_2}[j])}{n_{\text{common}}}$$
+
   4. **Global Combination Optimization:** Instead of greedy per-person matching, the algorithm computes all permutation combinations across the correspondence matrix $M_c$ to select the global configuration maximizing total similarity:
-     $$\max_{P} \sum_{i} M_c[i][P[i]]$$
+
+$$\max_{P} \sum_{i} M_c[i][P[i]]$$
+
   5. **Occlusion Detection:** Evaluates bounding box intersection-over-area ratios ($\frac{a_C}{a_1} > \tau$) to filter out occluded individuals prior to global matching, preventing erroneous matches.
 
 ### 🔹 Practice 4: Deep Learning Semantic Image Segmentation
@@ -82,7 +86,9 @@ All applications feature interactive Graphical User Interfaces (GUIs) engineered
 * **Features:**
   * **Category Filtering:** Interactive selection dialog (`classes_dialog.ui`) enabling users to isolate specific semantic classes (e.g. person, car, road).
   * **Weighted Blending:** Adjustable overlay opacity blending category color maps with original frames:
-    $$I_{\text{result}} = p \cdot I_{\text{category}} + (1 - p) \cdot I_{\text{original}}$$
+
+$$I_{\text{result}} = p \cdot I_{\text{category}} + (1 - p) \cdot I_{\text{original}}$$
+
   * **Background Replacement (Video Matting Extension):** Replaces background pixels (Category 0 / unselected categories) with custom background images loaded at runtime.
 
 ---
