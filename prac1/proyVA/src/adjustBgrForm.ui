@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AdjustBgrForm</class>
+ <widget class="QDialog" name="AdjustBgrForm">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>300</width>
+    <height>200</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Adjust BGR Channels</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayoutB">
+     <item>
+      <widget class="QLabel" name="labelB">
+       <property name="text"><string>B</string></property>
+       <property name="minimumSize"><size><width>20</width><height>0</height></size></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSlider" name="sliderB">
+       <property name="maximum"><number>100</number></property>
+       <property name="value"><number>100</number></property>
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayoutG">
+     <item>
+      <widget class="QLabel" name="labelG">
+       <property name="text"><string>G</string></property>
+       <property name="minimumSize"><size><width>20</width><height>0</height></size></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSlider" name="sliderG">
+       <property name="maximum"><number>100</number></property>
+       <property name="value"><number>100</number></property>
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayoutR">
+     <item>
+      <widget class="QLabel" name="labelR">
+       <property name="text"><string>R</string></property>
+       <property name="minimumSize"><size><width>20</width><height>0</height></size></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSlider" name="sliderR">
+       <property name="maximum"><number>100</number></property>
+       <property name="value"><number>100</number></property>
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item alignment="Qt::AlignHCenter">
+    <widget class="QPushButton" name="okButton">
+     <property name="maximumSize">
+      <size>
+       <width>80</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="text">
+      <string>Ok</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>okButton</sender>
+   <signal>clicked()</signal>
+   <receiver>AdjustBgrForm</receiver>
+   <slot>accept()</slot>
+  </connection>
+ </connections>
+</ui>

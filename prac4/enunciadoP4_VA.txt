@@ -1,0 +1,207 @@
+VISIÓN ARTIFICIAL
+
+Práctica 4: Segmentación de imágenes
+El principal objetivo de esta práctica es crear una aplicación de segmentación de imágenes
+utilizando modelos neuronales de segmentación semántica ya entrenados. A continuación, se
+describen los detalles concretos de esta práctica.
+Introducción
+Las técnicas de segmentación semántica permiten asociar cada píxel de una imagen a una categoría
+concreta, suponiendo un conjunto limitado y conocido de categorías. Estas técnicas se basan en el
+uso de redes neuronales profundas para, a partir de grandes conjuntos de datos, aprender la relación
+entre una imagen de entrada sin procesar (datos crudos) y la imagen segmentada.
+En esta práctica aplicaremos este tipo de modelos para segmentar imágenes. Concretamente
+usaremos FCN (Fully Convolutional Network) (figura 1) y ENet (Efficient Neural Network). Los
+ficheros de ambos modelos se encuentran disponibles en el siguiente enlace:
+https://tinyurl.com/2u99wwjw . También se proporcionan imágenes de prueba para los dos modelos
+que pueden descargarse desde el siguiente enlace: https://tinyurl.com/2c32r9fe
+
+Figura 1: Arquitectura de FCN y esquema de aprendizaje.
+
+Estos dos modelos han sido entrenados para distinguir entre distintas categorías relacionadas con
+interiores y exteriores. Concretamente, FCN incluye 21 categorías y ENet 20. En ambos modelos, la
+primera categoría (categoría 0) se utiliza para etiquetar aquellos píxels que no se pueden clasificar
+en ninguna de las otras categorías. El resultado proporcionado por cada una de estas redes es una
+imagen, con el mismo alto y ancho que la imagen de entrada, formada por tantos planos como
+categorías. En cada uno de estos planos, cada píxel tiene asociado un valor de tipo float. Estos
+valores indican la puntuación asignada al píxel para cada categoría. La categoría final de un píxel se
+obtiene como aquella para la que el valor asignado es máximo.
+1/7
+
+Especificación de objetivos
+El principal objetivo de esta práctica es construir una aplicación que permita utilizar los dos
+modelos indicados anteriormente para segmentar imágenes en color. La figura 2 muestra un ejemplo
+de interfaz gráfica de usuario para la aplicación. Dicha interfaz incluye dos visores para mostrar la
+imagen original (visor de la izquierda) y la resultante de aplicar la segmentación (visor de la
+derecha).
+La segmentación se llevará a cabo sobre la imagen BGR obtenida de la captura actual de cámara o
+cargada desde fichero (mediante el botón “Load Image”). El proceso de segmentación sólo se
+aplicará cuando el usuario pulse sobre el botón “Segment Image”, ya que la inferencia sobre los
+modelos no proporciona resultados en tiempo real a menos que se ejecute sobre GPU. El usuario
+podrá seleccionar el modelo de segmentación a utilizar (FCN o ENet) mediante el selector “Model”.
+Una vez se haya realizado la segmentación, el resultado se mostrará en el visor de la derecha. La
+representación visual del resultado se obtendrá de combinar la imagen original con una imagen de
+color de categorías (ver figuras 2 y 3). La imagen de color de categorías se obtiene de asignar a cada
+píxel un color fijo asociado con la categoría a la que pertenece. La combinación de la imagen
+original y esta imagen de color se realizará de acuerdo al valor indicado en la barra de
+desplazamiento etiquetada como “Category color percentage“.
+
+Figura 2: Resultado de la segmentación de una imagen mediante ENet
+utilizando una representación visual por color.
+
+2/7
+
+Figura 3: Resultado de la segmentación de una imagen mediante FCN
+utilizando una representación visual por color.
+
+El usuario podrá seleccionar un subconjunto de categorías a mostrar en el representación visual.
+Para ello, utilizará el botón “Select categories”, que dará acceso a un diálogo a través del cual se
+podrán indicar las categorías a tener en cuenta. En función del modelo activo, este diálogo mostrará
+la lista de categorías de FCN o las de ENet. La figura 4 muestra un ejemplo para el modelo ENet.
+Las categorías que no estén seleccionadas en este diálogo deberán tratarse de la misma forma que la
+categoría 0. Es decir, si para un píxel su categoría no es una de las seleccionadas, se le asignará el
+color de la categoría 0 en la representación visual por color (ver figura 5).
+
+Figura 4: Diálogo de selección de categorías.
+
+3/7
+
+Figura 5: Visualización por color para un subconjunto de categorías.
+
+Desarrollo
+Módulo dnn de OpenCV
+Para la implementación de esta práctica, necesitamos utilizar el módulo dnn de OpenCV. Para
+utilizar cualquier clase o función de este módulo, pueden importarse desde cv2.dnn (from cv2.dnn
+import …) o bien agregar la ruta del módulo a la clase o función en la línea de código en la que se
+use (p.e., model = cv2.dnn.readNetFromCaffe(...) )
+Creación y uso de un modelo neuronal
+Para la carga y uso de cada modelo, se proporcionan una serie de ficheros como material de esta
+práctica:
+•
+
+•
+
+ENet:
+◦ enet-model.net: fichero de configuración y pesos del modelo neuronal entrenado con
+Torch. Es el único fichero necesario para cargar el modelo mediante las funciones
+readNet de OpenCV.
+◦ enet-classes.txt: fichero de texto con los nombres de las diferentes categorías para las
+que se encuentra entrenado el modelo. Estos nombres son los que deben aparecer en el
+diálogo de selección de categorías cuando el modelo seleccionado sea ENet.
+◦ enet-colors.txt: fichero de texto en formato csv con posibles combinaciones BGR que
+pueden utilizarse para representar cada categoría en la visualización por color.
+FCN:
+◦ fcn.prototxt y fcn.caffemodel: ficheros de configuración y de pesos, respectivamente.
+El modelo se encuentra entrenado con Caffe. Los dos ficheros deben especificarse para
+cargar el modelo con la función readNet de OpenCV que corresponda.
+◦ fcn-classes.txt: fichero con los nombres de las categorías. Al igual que para el modelo
+anterior, estos nombres de categorías deberán mostrarse en el diálogo de selección de
+categorías cuando se esté utilizando FCN.
+◦ fcn-colors.txt: fichero de texto con combinaciones BGR para representar visualmente
+cada categoría en la opción de visualización por color.
+
+Una vez creada cada red (objeto de la clase Net del módulo dnn de OpenCV) con los ficheros del
+modelo, ésta puede ser usada para inferencia utilizando los métodos setInput y forward. La imagen
+4/7
+
+de entrada del modelo, que debe ser indicada mediante el método setInput, tiene que estar
+estructurada y preprocesada de acuerdo con el modelo concreto que se vaya a usar. Para ello, dentro
+del módulo dnn se proporciona la función blobFromImage. Esta función permite generar una
+imagen de entrada válida para un modelo a partir de la imagen original. Los parámetros que se
+incluyen en esta función son los siguientes:
+•
+•
+•
+•
+•
+•
+•
+
+image: imagen a transformar.
+scaledfactor: factor de escala a aplicar al valor de cada píxel (utilizado para normalizar la
+imagen).
+size: tamaño de imagen que se utilizará para su segmentación (coincidirá con el tamaño de la
+salida de la red).
+mean: valor medio de cada canal que se restará a cada píxel (la media de los 3 atributos
+puede obtenerse mediante la función mean de OpenCV).
+swapRB: valor booleano que permite intercambiar los canales R y B de la imagen. Debe
+ponerse a True cuando se quieran intercambiar dichos canales, obteniendo así una
+representación en formato RGB. Por defecto tiene un valor de False.
+crop: valor booleano que permite indicar si la imagen debe ser recortada tras su redimensión
+para mantener la relación de aspecto. Por defecto tiene un valor de false.
+ddepth: profundidad de píxel de la imagen de salida. Para los dos modelos utilizados en esta
+práctica, se debe usar el valor por defecto (float de 32 bits).
+
+En el caso de ENet, la imagen de entrada debe ser RGB (swapRB=True) y tener una resolución de
+1024x512 (1024 columnas y 512 filas). Además, los valores de B, G y R tienen que estar
+normalizados entre 0 y 1 (scaledfactor = 1.0/255.0).
+Para FCN, sin embargo, la imagen que actúe de entrada tiene que estar representada en formato
+BGR (swapRB=False), no normalizada (scaledfactor = 1.0) y consideraremos un tamaño de
+500x330. Además, a los atributos BGR de cada píxel se les debe restar el valor medio de cada canal
+(parámetro mean).
+Tras fijar la entrada de la red, mediante una llamada a setInput, pasando por parámetro la imagen
+resultante de la llamada a blobFromImage, el método forward proporcionará la salida del modelo.
+Concretamente, dicho resultado se devuelve en un array de NumPy con 4 dimensiones (1a
+dimensión: número de imágenes (1), 2a dimensión: número de categorías, 3a dimensión: alto de
+imagen, 4a dimensión: ancho de imagen). Suponiendo que el resultado de la llamada a forward se
+encuentra almacenado en una variable llamada output, el acceso al valor (puntuación) para una
+categoría (cat) de un píxel situado en una posición (f, c) se realizaría de la siguiente forma:
+val = output[0, cat, f, c]
+Obtención de la imagen segmentada
+La salida de la red, como ya se ha comentado, no proporciona directamente la categoría de cada
+píxel, sino que devuelve, por cada uno de ellos, la puntuación obtenida en cada una de las
+categorías. Para obtener la imagen segmentada, es necesario asociar a cada píxel el identificador de
+la categoría a la que pertenece. Dicha categoría será la que maximice la puntuación. Así, una vez
+obtenida la salida de la red, será necesario crear la imagen segmentada (segmentedImg) siguiendo
+un proceso en el que por cada píxel se localice la categoría de máxima puntuación y se asigne a
+dicho píxel el identificador (índice) de dicha categoría. Puesto que el número de categorías de los
+dos modelos es reducido y el identificador de categoría es mayor o igual que 0, segmentedImg
+5/7
+
+puede definirse de tipo np.uint8.
+Generación del resultado visual de la segmentación
+A partir de la imagen segmentada y de los colores asociados con las diferentes categorías (contenido
+del fichero fcn-colors.txt en el caso de FCN y enet-colors.txt en el caso de ENet), es posible generar
+una imagen BGR en la que cada objeto detectado aparezca representado por un color identificativo.
+Para ello, suponiendo que los colores de las categorías se encuentran almacenados en una lista, el
+identificador de cada píxel de la imagen segmentada se utilizará como índice de esta lista de colores
+para obtener los valores BGR de la categoría asociada. Dichos valores BGR se asignaran al píxel
+correspondiente de la nueva imagen.
+La imagen obtenida contiene ya un resultado visual. Este resultado visual da una idea de la
+precisión de la segmentación, pero que no es del todo completa. Para proporcionar una idea más
+precisa del resultado, permitiremos al usuario combinar el resultado visual de la segmentación con
+la imagen original. Esto se realizará aplicando una suma ponderada de las 2 imágenes de manera
+que los pesos asociados a cada imagen sumen 1 (ver figura 6). El peso p, asociado con la imagen de
+colores de categorías, se obtendrá de la barra de desplazamiento “Category color percentage”.
+Suponiendo que el rango de valores de la barra está entre 0 y 100, el valor de p se calculará como el
+valor actual de la barra dividido entre 100.
+
+Figura 6: Generación del resultado visual por color. La imagen de color de categorías y la imagen original son
+combinadas mediante una suma ponderada. El peso asociado a la imagen de categorías es “p”, con valor entre 0 y 1. El
+peso que se aplica a la imagen original se obtiene como “1-p”.
+
+Ampliación
+Además de la opción de visualización por color, se propone, como parte opcional de la práctica, la
+posibilidad de generar una imagen combinada resultante de sustituir los píxels de fondo de la
+imagen original (categoría 0) por los de una nueva imagen. Para visualizar el resultado de esta
+imagen combinada, se añadirá una segunda opción de visualización al selector “Show Image”.
+
+6/7
+
+La interfaz incluye dos opciones para generar la imagen combinada: “Load Background” y
+“Combine Images”. La opción “Load Background” permite al usuario abrir un diálogo de carga de
+archivos para cargar la imagen que será considerada como nuevo fondo (ver figura 7). La opción
+“Combine Images” se encargará de copiar cada píxel de la imagen original con categoría distinta de
+0 a la imagen de fondo en su misma posición. Al igual que para el método de visualización ya
+indicado, los píxels pertenecientes a una categoría no seleccionada se considerarán de la misma
+forma que los píxels con categoría 0. La figura 8 muestra un ejemplo de resultado de combinar la
+imagen de fondo de la figura 10 y los píxels de la imagen original pertenecientes a las categorías
+“coche” y “persona”.
+
+Figura 7: Resultado de cargar una imagen de fondo mediante la opción “Load Background”.
+
+Figura 8: Resultado de combinar el resultado de la segmentación con un fondo diferente.
+Sólo los píxels de la imagen original con categoría distinta de 0 son copiados a la imagen final.
+
+7/7
+
+

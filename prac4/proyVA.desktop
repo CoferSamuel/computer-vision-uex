@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Proyecto Visión Artificial
+Comment=Aplicación de práctica de Visión Artificial
+Exec=/home/cofer/anaconda3/envs/va/bin/python /home/cofer/Documents/University/VA/Prácticas/prac4/proyVA.py
+Icon=/home/cofer/Documents/University/VA/Prácticas/prac4/cool.png
+Terminal=false
+Categories=Science;Education;Qt;
+StartupWMClass=proyVA
+Name[es]=Proyecto Visión Artificial
