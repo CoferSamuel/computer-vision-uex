@@ -35,7 +35,6 @@ All applications feature interactive Graphical User Interfaces (GUIs) engineered
 ├── prac2/             # Practice 2: Spatial Filtering & Linear Transformations
 ├── prac3/             # Practice 3: Multi-View Person Matching & Occlusion Detection
 ├── prac4/             # Practice 4: Deep Learning Semantic Image Segmentation (FCN & ENet)
-├── tests/             # Unit tests and test utility scripts
 ├── .gitignore         # Git ignore rules for datasets, binary videos, and build artifacts
 ├── LICENSE            # MIT Open Source License
 └── README.md          # Repository documentation (British English)
@@ -125,16 +124,6 @@ python3 proyVA.py
 Alternatively, executing shell scripts (where available):
 ```bash
 ./run.sh
-```
-
----
-
-## 🧪 Testing
-
-Automated test cases and utility verification scripts are located within the `tests/` directory:
-
-```bash
-python3 -m unittest discover -s tests
 ```
 
 ---
